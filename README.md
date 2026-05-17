@@ -17,3 +17,5 @@ See [docs/adr/](docs/adr/) for foundational decisions.
 
 ## Local Development
 _To be documented in PR #4 (docker-compose setup)._
+
+## Test.

@@ -1,0 +1,43 @@
+# Pre-commit hooks run automatically on every `git commit`.
+# To install the hook into .git/hooks/: run `uv run pre-commit install` once.
+# To run manually on all files: `uv run pre-commit run --all-files`
+# To update hook versions: `uv run pre-commit autoupdate`
+
+repos:
+  # Standard sanity checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      - id: detect-private-key       # catches accidentally committed SSH/SSL keys
+      - id: mixed-line-ending
+
+  # Ruff — lint + format
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.13
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  # Mypy strict
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.1.0
+    hooks:
+      - id: mypy
+        args: [--strict]
+        additional_dependencies:
+          - pydantic
+          - pydantic-settings
+
+  # Gitleaks — scan for secrets (API keys, tokens, etc.)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
