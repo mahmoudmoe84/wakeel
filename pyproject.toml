@@ -28,7 +28,88 @@ packages = ["src/wakeel"]
 [dependency-groups]
 dev = [
     "mypy>=2.1.0",
+    "pre-commit>=4.6.0",
     "pytest>=9.0.3",
     "pytest-asyncio>=1.3.0",
     "ruff>=0.15.13",
+]
+
+# ============================================================
+# RUFF — linter + formatter (replaces black, isort, flake8, etc.)
+# ============================================================
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+# Each "select" code is a ruleset. Strict on purpose — catches real bugs early.
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes (undefined names, unused imports, etc.)
+    "I",      # isort (import sorting)
+    "B",      # flake8-bugbear (likely bug patterns)
+    "C4",     # flake8-comprehensions (idiomatic comprehensions)
+    "UP",     # pyupgrade (modernize syntax for target Python version)
+    "N",      # pep8-naming (PascalCase classes, snake_case functions)
+    "SIM",    # flake8-simplify (suggest simpler equivalent code)
+    "TCH",    # flake8-type-checking (move type-only imports under TYPE_CHECKING)
+    "RUF",    # ruff-specific rules
+    "S",      # flake8-bandit (security issues)
+    "ASYNC",  # async best practices
+    "PT",     # pytest style
+    "RET",    # return statement rules
+    "ARG",    # unused arguments
+    "PTH",    # prefer pathlib over os.path
+    "ERA",    # no commented-out code
+    "PL",     # pylint subset
+]
+ignore = [
+    "E501",    # line-too-long (formatter handles wrapping)
+    "PLR0913", # too many arguments (FastAPI endpoints get many deps)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests can use asserts and magic numbers freely
+"tests/**/*.py" = ["S101", "ARG", "PLR2004"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+# ============================================================
+# MYPY — strict type checking
+# ============================================================
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unreachable = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+strict_equality = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false   # tests can be slightly more relaxed
+
+# ============================================================
+# PYTEST configuration
+# ============================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--showlocals",
+    "-ra",
 ]
