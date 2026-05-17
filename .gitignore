@@ -216,3 +216,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Wakeel-specific
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+.qdrant_data/
+.postgres_data/
+.redis_data/
+.langfuse_data/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+*.DS_Store
+.DS_Store
+# macOS
+.DS_Store
