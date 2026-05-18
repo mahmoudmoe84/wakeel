@@ -1,0 +1,46 @@
+name: CI                          # ← Workflow name (shows in UI)
+
+on:                               # ← TRIGGERS
+  push:
+    branches: [main]              #    Run when main receives a push
+  pull_request:
+    branches: [main]              #    Run for every PR targeting main
+
+concurrency:                      # ← Optimization: cancel old runs
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true        #    If you push 3 commits in 30s,
+                                  #    only the latest one's run survives
+
+jobs:
+  ci:                             # ← Job ID (internal)
+    name: Lint, typecheck, test   # ← Job display name (what shows as the status check)
+    runs-on: ubuntu-latest        # ← RUNNER type
+    timeout-minutes: 10           # ← Kill if it hangs (cost protection)
+
+    steps:                        # ← STEPS run sequentially
+      - name: Checkout code
+        uses: actions/checkout@v4 # ← ACTION (reusable building block)
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true           # ← The caching magic
+          cache-dependency-glob: "uv.lock"  # ← Cache key = hash of uv.lock
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12    # ← Plain shell command
+
+      - name: Install dependencies (frozen lockfile)
+        run: uv sync --frozen          # ← --frozen = no lockfile mutation allowed
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Format check (ruff format --check)
+        run: uv run ruff format --check .
+
+      - name: Type check (mypy strict)
+        run: uv run mypy src tests
+
+      - name: Tests (pytest)
+        run: uv run pytest -v
